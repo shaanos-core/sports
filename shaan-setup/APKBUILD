@@ -1,0 +1,20 @@
+# Maintainer: Shaan Vision <destek@shvn.tr>
+pkgname=shaan-setup
+pkgver=0.6
+pkgrel=0
+pkgdesc="ShaanOS Setup"
+url="http://os.shaanvision.com.tr/"
+arch="all"
+license="MIT"
+depends=""
+replaces="alpine-conf"
+source="shaan-setup shaan-sdisk"
+subpackages=""
+package() {
+    mkdir -p "$pkgdir"
+    install -Dm755 shaan-setup "$pkgdir"/usr/sbin/shaan-setup
+    install -Dm755 shaan-sdisk "$pkgdir"/usr/sbin/shaan-sdisk
+}
+sha512sums="19bf51314193b33bca08ec0abbf87ef08fe9457effdf6c2aa1745e8da708013775969d86fbc4632f1d74f7edc5d4a1756a1ed672ab1d48f59972c5776c462921  shaan-setup
+0f5f81a6faf496ec99fbd57c1a2e45a2e3f21a26e3db33c73b8384f868e1dcb863b54bfcc224c90dfe9593a8c98c93f469f3b71e473aab51d5d43379a5a8c3e4  shaan-sdisk
+"

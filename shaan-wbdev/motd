@@ -1,0 +1,25 @@
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   ███████╗██╗  ██╗ █████╗  █████╗ ███╗   ██╗ ██████╗ ███████╗
+║   ██╔════╝██║  ██║██╔══██╗██╔══██╗████╗  ██║██╔═══██╗██╔════╝
+║   ███████╗███████║███████║███████║██╔██╗ ██║██║   ██║███████╗
+║   ╚════██║██╔══██║██╔══██║██╔══██║██║╚██╗██║██║   ██║╚════██║
+║   ███████║██║  ██║██║  ██║██║  ██║██║ ╚████║╚██████╔╝███████║
+║   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝
+║                                                           ║
+║         DevEdition - Web Development Ready                ║
+║              https://os.shaanvision.com.tr                ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+
+Welcome to ShaanOS DevEdition
+
+Quick Commands:
+  dev-start    - Start development services  
+  dev-stop     - Stop all services
+  dev-info     - Show installed tools & system info
+
+📚 Documentation: https://shaanvision.com.tr/shaanos
+💬 Support: https://github.com/shaanvision/shaanos
+
+

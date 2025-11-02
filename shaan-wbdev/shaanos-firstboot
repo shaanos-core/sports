@@ -1,0 +1,37 @@
+#!/sbin/openrc-run
+
+name="ShaanOS First Boot"
+description="ShaanOS Web Developer Edition First Boot Setup"
+
+depend() {
+	need net localmount
+	after networking
+}
+
+start_pre() {
+	if [ -f /etc/shaanos/setup-completed ]; then
+		einfo "ShaanOS already configured, skipping first-boot setup"
+		rc-update del shaanos-firstboot default 2>/dev/null || true
+		return 1
+	fi
+	mkdir -p /var/log /etc/shaanos
+}
+
+start() {
+	ebegin "Starting ShaanOS First Boot Setup on tty1"
+	
+	# Run installer directly on tty1 with setsid to detach from service manager
+	if [ -c /dev/tty1 ]; then
+		setsid sh -c 'exec /usr/sbin/shaanos-webdev-installer < /dev/tty1 > /dev/tty1 2>&1' &
+	else
+		/usr/sbin/shaanos-webdev-installer >> /var/log/shaanos-firstboot.log 2>&1 &
+	fi
+	
+	eend 0
+}
+
+stop() {
+	# Service will self-remove after installation
+	ebegin "Stopping ShaanOS First Boot Setup"
+	eend 0
+}

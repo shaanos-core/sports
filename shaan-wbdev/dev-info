@@ -1,0 +1,63 @@
+#!/bin/sh
+clear 2>/dev/null || true
+cat << 'INFO'
+╔═══════════════════════════════════════════════════════════╗
+║      ShaanOS DevEdition - System Information             ║
+╚═══════════════════════════════════════════════════════════╝
+
+Programming Languages:
+INFO
+echo -n "   Python:  " && python3 --version 2>/dev/null
+echo -n "   Node.js: " && node --version 2>/dev/null
+echo -n "   Go:      " && go version 2>/dev/null | awk '{print $3}'
+echo -n "   PHP:     " && php --version 2>/dev/null | head -n1 | awk '{print $2}'
+echo -n "   Ruby:    " && ruby --version 2>/dev/null | awk '{print $2}'
+echo -n "   Rust:    " && rustc --version 2>/dev/null | awk '{print $2}'
+echo -n "   Java:    " && java -version 2>&1 | head -n1 | awk '{print $3}' | tr -d '"'
+
+cat << 'INFO'
+
+Container Tools:
+INFO
+echo -n "   Docker:     " && docker --version 2>/dev/null | awk '{print $3}' | tr -d ','
+echo -n "   Podman:     " && podman --version 2>/dev/null | awk '{print $3}'
+echo -n "   Kubernetes: " && kubectl version --client --short 2>/dev/null | awk '{print $3}'
+
+cat << 'INFO'
+
+Databases:
+INFO
+echo -n "   PostgreSQL: " && psql --version 2>/dev/null | awk '{print $3}'
+echo -n "   MariaDB:    " && mysql --version 2>/dev/null | awk '{print $5}' | tr -d ','
+echo -n "   MongoDB:    " && mongod --version 2>/dev/null | head -n1 | awk '{print $3}'
+echo -n "   Redis:      " && redis-server --version 2>/dev/null | awk '{print $3}' | tr -d 'v='
+
+cat << 'INFO'
+
+Web Servers:
+INFO
+echo -n "   Nginx:  " && nginx -v 2>&1 | awk -F'/' '{print $2}'
+echo -n "   Apache: " && apache2 -v 2>/dev/null | head -n1 | awk '{print $3}' | tr -d 'Apache/'
+echo -n "   Caddy:  " && caddy version 2>/dev/null | awk '{print $1}'
+
+cat << 'INFO'
+
+System Status:
+INFO
+echo "   Hostname: $(hostname)"
+echo "   Uptime:   $(uptime -p)"
+echo "   Memory:   $(free -h | awk '/^Mem:/ {print $3 "/" $2}')"
+echo "   Disk:     $(df -h / | awk 'NR==2 {print $3 "/" $2 " (" $5 ")"}')"
+
+cat << 'INFO'
+
+Quick Commands:
+   dev-start  - Start development services
+   dev-stop   - Stop development services
+   dev-info   - Show this information
+
+Documentation: https://shaanvision.com.tr/shaanos
+
+INFO
+
+

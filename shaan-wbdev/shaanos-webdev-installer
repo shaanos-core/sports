@@ -1,0 +1,210 @@
+#!/bin/sh
+
+SETUP_FLAG="/etc/shaanos/setup-completed"
+SHAANOS_CONFIG="/etc/shaanos/edition"
+
+if [ -f "$SETUP_FLAG" ]; then
+	exit 0
+fi
+
+if [ -n "${SHAANOS_TTY:-}" ] && [ -c "$SHAANOS_TTY" ]; then
+	exec < "$SHAANOS_TTY" > "$SHAANOS_TTY" 2>&1
+elif [ -c /dev/tty1 ]; then
+	exec < /dev/tty1 > /dev/tty1 2>&1
+fi
+
+clear 2>/dev/null || true
+cat << 'EOF'
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║                  Welcome to ShaanOS                        ║
+║                                                           ║
+║              First Boot Setup - Web Developer             ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+
+This is your first boot with ShaanOS. 
+
+Would you like to install the Web Developer Edition?
+This will transform your minimal Alpine Linux into a complete
+web development environment.
+
+This will install languages, container tools, databases, web servers,
+and development utilities.
+
+⚠️  Requirements:
+   • Internet connection required
+   • ~2-3 GB disk space
+   • Installation time: 10-20 minutes
+
+EOF
+
+printf "\nInstall Web Developer Edition now? (yes/no) [yes]: "
+read -r response || response=""
+response=${response:-yes}
+
+case "$response" in
+	yes|YES|y|Y)
+		echo "\nStarting installation...\n"
+		;;
+	no|NO|n|N)
+		echo "\nInstallation skipped.\n"
+		mkdir -p /etc/shaanos
+		echo "minimal" > "$SHAANOS_CONFIG"
+		touch "$SETUP_FLAG"
+		echo "Setup skipped at: $(date)" >> "$SETUP_FLAG"
+		rc-update del shaanos-firstboot default 2>/dev/null || true
+		sleep 2
+		exit 0
+		;;
+	*)
+		echo "Invalid response. Installation skipped."
+		mkdir -p /etc/shaanos
+		echo "minimal" > "$SHAANOS_CONFIG"
+		touch "$SETUP_FLAG"
+		rc-update del shaanos-firstboot default 2>/dev/null || true
+		sleep 2
+		exit 0
+		;;
+esac
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Updating package repositories..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+apk update || { echo "❌ Failed to update repositories!"; sleep 3; exit 1; }
+
+echo "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Installing core development tools..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+apk add --no-cache \
+	bash bash-completion \
+	zsh zsh-vcs \
+	tmux \
+	neovim \
+	git git-doc \
+	github-cli \
+	curl wget \
+	htop ncdu tree \
+	build-base cmake make || { echo "❌ Installation failed!"; sleep 3; exit 1; }
+
+echo "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Installing programming languages..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+apk add --no-cache \
+	python3 py3-pip py3-virtualenv \
+	nodejs npm yarn \
+	go \
+	php82 php82-fpm php82-cli php82-common \
+	ruby ruby-dev ruby-bundler \
+	rust cargo \
+	openjdk17 maven gradle || { echo "❌ Installation failed!"; sleep 3; exit 1; }
+
+echo "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Installing container tools..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+apk add --no-cache \
+	docker docker-compose docker-cli-compose \
+	docker-bash-completion \
+	podman podman-compose \
+	kubectl helm || { echo "❌ Installation failed!"; sleep 3; exit 1; }
+
+echo "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Installing databases..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+apk add --no-cache \
+	postgresql16 postgresql16-client postgresql16-contrib \
+	mariadb mariadb-client mariadb-common \
+	mongodb mongodb-tools \
+	redis || { echo "❌ Installation failed!"; sleep 3; exit 1; }
+
+echo "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Installing web servers..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+apk add --no-cache \
+	nginx nginx-mod-http-headers-more \
+	apache2 apache2-utils apache2-ssl \
+	caddy || { echo "❌ Installation failed!"; sleep 3; exit 1; }
+
+echo "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Installing development utilities..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+apk add --no-cache \
+	httpie \
+	jq yq \
+	wrk siege \
+	sqlite sqlite-dev \
+	terraform ansible \
+	lazygit lazydocker || { echo "❌ Installation failed!"; sleep 3; exit 1; }
+
+echo "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Enabling services..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+rc-update add docker default || true
+echo "   Docker enabled"
+
+mkdir -p /etc/shaanos
+echo "webdev" > "$SHAANOS_CONFIG"
+touch "$SETUP_FLAG"
+echo "ShaanOS DevEdition installed at: $(date)" >> "$SETUP_FLAG"
+
+cat > /etc/motd << 'NEWMOTD'
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   ███████╗██╗  ██╗ █████╗  █████╗ ███╗   ██╗ ██████╗ ███████╗
+║   ██╔════╝██║  ██║██╔══██╗██╔══██╗████╗  ██║██╔═══██╗██╔════╝
+║   ███████╗███████║███████║███████║██╔██╗ ██║██║   ██║███████╗
+║   ╚════██║██╔══██║██╔══██║██╔══██║██║╚██╗██║██║   ██║╚════██║
+║   ███████║██║  ██║██║  ██║██║  ██║██║ ╚████║╚██████╔╝███████║
+║   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝
+║                                                           ║
+║         DevEdition - Web Development Ready                ║
+║              https://os.shaanvision.com.tr                ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+
+Welcome to ShaanOS DevEdition
+
+Quick Commands:
+  dev-start    - Start development services  
+  dev-stop     - Stop all services
+  dev-info     - Show installed tools & system info
+
+📚 Documentation: https://shaanvision.com.tr/shaanos
+💬 Support: https://github.com/shaanvision/shaanos
+
+NEWMOTD
+
+rc-update del shaanos-firstboot default 2>/dev/null || true
+
+clear 2>/dev/null || true
+cat << 'EOF'
+
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║              Installation Completed                        ║
+║                                                           ║
+║  ShaanOS Web Developer Edition has been successfully      ║
+║  installed to your system.                                ║
+║                                                           ║
+║  What's installed:                                         ║
+║     • 7 Programming Languages                             ║
+║     • Container Tools (Docker, Podman, K8s)               ║
+║     • 4 Database Systems                                  ║
+║     • 3 Web Servers                                       ║
+║     • Modern Development Tools                            ║
+║                                                           ║
+║  System will reboot in 10 seconds...                       ║
+║                                                           ║
+║  After reboot:                                            ║
+║  • All tools will be ready to use                         ║
+║  • Run 'dev-info' to see what's available                 ║
+║  • Run 'dev-start' to start services                      ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+
+EOF
+
+sleep 10
+reboot
+
+

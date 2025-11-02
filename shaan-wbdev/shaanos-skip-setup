@@ -1,0 +1,17 @@
+#!/bin/sh
+SETUP_FLAG="/etc/shaanos/setup-completed"
+SHAANOS_CONFIG="/etc/shaanos/edition"
+
+mkdir -p /etc/shaanos
+echo "minimal" > "$SHAANOS_CONFIG"
+touch "$SETUP_FLAG"
+echo "Setup skipped manually at: $(date)" >> "$SETUP_FLAG"
+
+if command -v rc-update >/dev/null 2>&1; then
+  rc-update del shaanos-firstboot default 2>/dev/null || true
+fi
+
+echo "First-boot setup disabled."
+echo "You can run shaanos-webdev-installer anytime to install DevEdition."
+
+

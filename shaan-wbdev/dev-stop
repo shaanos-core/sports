@@ -1,0 +1,10 @@
+#!/bin/sh
+echo "Stopping development services..." && echo ""
+rc-service nginx stop 2>/dev/null && echo "   Nginx stopped"
+rc-service redis stop 2>/dev/null && echo "   Redis stopped"
+rc-service mariadb stop 2>/dev/null && echo "   MariaDB stopped"
+rc-service postgresql stop 2>/dev/null && echo "   PostgreSQL stopped"
+rc-service docker stop && echo "   Docker stopped"
+echo "\nAll services stopped."
+
+

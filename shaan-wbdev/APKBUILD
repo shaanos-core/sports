@@ -1,0 +1,79 @@
+# Maintainer: Shaan Vision <destek@shvn.tr>
+pkgname=shaan-wbdev
+pkgver=1.0.0
+pkgrel=0
+pkgdesc="ShaanOS Web Developer Edition bootstrap (first-boot service, installer, configs)"
+url="https://os.shaanvision.com.tr"
+arch="noarch"
+license="MIT"
+depends="openrc apk-tools busybox $pkgname-openrc=$pkgver-r$pkgrel"
+makedepends=""
+subpackages="$pkgname-openrc:openrc"
+options="!check"
+source="
+  shaanos-firstboot
+  shaanos-webdev-installer
+  shaanos-skip-setup
+  dev-info
+  dev-start
+  dev-stop
+  shaan-wbdev.sh
+  .bashrc
+  .zshrc
+  .tmux.conf
+  init.vim
+  daemon.json
+"
+
+build() {
+  return 0
+}
+
+package() {
+  # Init ve installer
+  install -Dm755 "$srcdir"/shaanos-webdev-installer "$pkgdir"/usr/sbin/shaanos-webdev-installer
+
+  # Komut dosyaları
+  install -Dm755 "$srcdir"/shaanos-skip-setup "$pkgdir"/usr/sbin/shaanos-skip-setup
+  install -Dm755 "$srcdir"/dev-info "$pkgdir"/usr/sbin/dev-info
+  install -Dm755 "$srcdir"/dev-start "$pkgdir"/usr/sbin/dev-start
+  install -Dm755 "$srcdir"/dev-stop "$pkgdir"/usr/sbin/dev-stop
+
+  # Ortam değişkenleri ve konfigürasyonlar
+  install -Dm644 "$srcdir"/shaan-wbdev.sh "$pkgdir"/etc/profile.d/shaan-wbdev.sh
+  install -Dm644 "$srcdir"/daemon.json "$pkgdir"/etc/docker/daemon.json
+
+  # Kullanıcı iskeleti
+  install -Dm644 "$srcdir"/.bashrc "$pkgdir"/etc/skel/.bashrc
+  install -Dm644 "$srcdir"/.zshrc "$pkgdir"/etc/skel/.zshrc
+  install -Dm644 "$srcdir"/.tmux.conf "$pkgdir"/etc/skel/.tmux.conf
+  install -Dm644 "$srcdir"/init.vim "$pkgdir"/etc/skel/.config/nvim/init.vim
+
+  # Root dizini skel’den kopyala
+  install -d "$pkgdir"/root
+  cp -a "$pkgdir"/etc/skel/. "$pkgdir"/root/
+
+  # Diğer gerekli dizinler
+  install -d "$pkgdir"/etc/shaanos
+}
+openrc() {
+  pkgdesc="ShaanOS Web Developer Edition OpenRC service"
+  install -Dm755 "$srcdir"/shaanos-firstboot "$subpkgdir"/etc/init.d/shaanos-firstboot
+}
+
+
+sha512sums="
+7524ab296f2c42b978997215a545bffcdec44997328a3b50a77d27e615a795ae90368f68bbbf3e0e660e38f7634df7254bf4d220ab3aec10a0d255c00b917cf1  shaanos-firstboot
+5b13e9fe540b11c1c080a1b24902489e42422ff416165812121a886eaf7283b15005ed56cf0d953f9d55a9058173491826f237fe081a38257f300dde2fb5bdf6  shaanos-webdev-installer
+9366ba434df5e4219725fcea6fe2093e33f922bb432f456a23ab48c02f1192c70814605146910c27cf91db2f20d7cd7214d7739929e3a457a64942cb91b99f7c  shaanos-skip-setup
+45094afa2a7ac13ed867b20610bb59e144bfe156e40d96e764df5a6186ce7defeb9041300d85bd58739f932737ade47ef2ea9703ab78963545204c60d2a48be9  dev-info
+2a8e97ffde9e4c221b67cd6265a2eb3f1ba2aa160fec11c792cef79fc85391f9a52513ebe9962dd89e56db1bb2b0f3656c6a8444114b09471299cc65a412a3e7  dev-start
+437b030593b1f54fefaf4f5a78ca3760bb567f045185331e87423b667eed8e93c25b6e434a5d6460df351389108f9b74f178e351284c90374cdf95c2f338c501  dev-stop
+62bf399386fa6b75a1bd20b382dad1ea91680514d0a094485f2d1171e89bf22c49d46eb75d88c100a3e7c918f278b3fe2ce00d9bbb4d48eaa1eb0e9816537357  shaan-wbdev.sh
+32e693cfe71f796b430db66e252c59b57d007814db7372b43339291af54ac9e67ea7d6cd4b71d57946302bcc599570e2e2f2f5b5180c63b5fdfd9049a4be6ab6  .bashrc
+483febaf99ed726921b2732daba5c745509fd96ad83805de2391196a38c5113f7e8becdd58756be53c3fc28085ffba9c02647886a4badf8036090032b1a5317e  .zshrc
+61c2af70c6f28eb8ac76508aa406bd381a3a5e530edd5c5a020979d26f661667eaab49ee058c46d21c2d6b736ba5152b2b448cbbb37d6410c8108180aff08966  .tmux.conf
+bee46ee67d96c76f7cf3ca6dab43a7faaf463a16ef2f735cf71b6a4fda1135a7572c585e239dc53a49f1f9497f811309f62870d5f5ba4826306dc2e95e34d26c  init.vim
+fca134531dee8b2f4e731fc64e961ebe0be8141e78538188e3ff0da3035a01522de2fa9549d74fc1970ebcac1d67f45db746b1127cbb62e817ab0017856f4ebd  daemon.json
+"
+

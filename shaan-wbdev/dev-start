@@ -1,0 +1,10 @@
+#!/bin/sh
+echo "Starting development services..." && echo ""
+rc-service docker start && echo "   ✅ Docker started"
+rc-service postgresql start 2>/dev/null && echo "   ✅ PostgreSQL started"
+rc-service mariadb start 2>/dev/null && echo "   ✅ MariaDB started"
+rc-service redis start 2>/dev/null && echo "   ✅ Redis started"
+rc-service nginx start 2>/dev/null && echo "   ✅ Nginx started"
+echo "\nDevelopment services are running."
+
+
